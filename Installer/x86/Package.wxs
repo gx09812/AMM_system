@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+ <Package Name="RAM Monitor" Manufacturer="RAM Monitor" Version="1.0.0" UpgradeCode="B27D0C32-8A52-4E94-AC31-76E2E13B2202" Scope="perMachine">
+  <MajorUpgrade DowngradeErrorMessage="A newer version of RAM Monitor is already installed." />
+  <MediaTemplate EmbedCab="yes" />
+  <Property Id="ApplicationFolderName" Value="RAM Monitor" />
+  <Property Id="WixAppFolder" Value="WixPerMachineFolder" />
+  <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch RAM Monitor" />
+  <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+  <Property Id="WixShellExecTarget" Value="[INSTALLFOLDER]RAMMonitor.exe" />
+  <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseFile)" />
+  <Icon Id="RAMMonitorIcon" SourceFile="$(var.ProjectDir)\Resources\RAMMonitor.ico" />
+  <StandardDirectory Id="ProgramFilesFolder"><Directory Id="INSTALLFOLDER" Name="RAM Monitor" /></StandardDirectory>
+  <Feature Id="MainFeature" Title="RAM Monitor" Description="RAM Monitor application" Level="1">
+   <Files Include="$(var.PublishDir)\**" Directory="INSTALLFOLDER" />
+   <ComponentRef Id="DesktopShortcutComponent" />
+   <ComponentRef Id="StartMenuShortcutComponent" />
+  </Feature>
+  <StandardDirectory Id="DesktopFolder">
+   <Component Id="DesktopShortcutComponent" Guid="*">
+    <Shortcut Id="DesktopShortcut" Name="RAM Monitor" Description="Live memory monitoring and RAMMap cleanup" Target="[INSTALLFOLDER]RAMMonitor.exe" WorkingDirectory="INSTALLFOLDER" Icon="RAMMonitorIcon" />
+    <RegistryValue Root="HKLM" Key="Software\RAMMonitor" Name="DesktopShortcutInstalled" Type="integer" Value="1" KeyPath="yes" />
+   </Component>
+  </StandardDirectory>
+  <StandardDirectory Id="ProgramMenuFolder">
+   <Directory Id="RAMMonitorProgramsFolder" Name="RAM Monitor">
+    <Component Id="StartMenuShortcutComponent" Guid="*">
+     <Shortcut Id="StartMenuShortcut" Name="RAM Monitor" Description="Live memory monitoring and RAMMap cleanup" Target="[INSTALLFOLDER]RAMMonitor.exe" WorkingDirectory="INSTALLFOLDER" Icon="RAMMonitorIcon" />
+     <RemoveFolder Id="RemoveRAMMonitorProgramsFolder" On="uninstall" />
+     <RegistryValue Root="HKLM" Key="Software\RAMMonitor" Name="StartMenuShortcutInstalled" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+   </Directory>
+  </StandardDirectory>
+  <CustomAction Id="LaunchApplication" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Execute="immediate" Return="check" />
+  <UI>
+   <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication">WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed</Publish>
+  </UI>
+  <ui:WixUI Id="WixUI_Advanced" />
+ </Package>
+</Wix>
